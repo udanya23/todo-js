@@ -1,59 +1,193 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Todo App</title>
+
+<style>
+    body {
+        font-family: Arial, sans-serif;
+        background: #f4f4f4;
+        display: flex;
+        justify-content: center;
+        padding: 30px;
+    }
+
+    .container {
+        width: 100%;
+        max-width: 400px;
+        background: #fff;
+        border-radius: 12px;
+        padding: 20px;
+        box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+    }
+
+    h2 {
+        text-align: center;
+        margin-bottom: 20px;
+        color: #333;
+    }
+
+    .input-group {
+        display: flex;
+        gap: 10px;
+        margin-bottom: 20px;
+    }
+
+    input {
+        flex: 1;
+        padding: 10px;
+        border-radius: 8px;
+        border: 1px solid #ccc;
+        outline: none;
+    }
+
+    button {
+        padding: 10px 15px;
+        border: none;
+        background: #4CAF50;
+        color: white;
+        border-radius: 8px;
+        cursor: pointer;
+    }
+
+    button:hover {
+        background: #45a049;
+    }
+
+    ul {
+        list-style: none;
+        padding: 0;
+    }
+
+    li {
+        background: #f9f9f9;
+        padding: 10px;
+        margin-bottom: 10px;
+        border-radius: 8px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    li.completed span {
+        text-decoration: line-through;
+        color: gray;
+    }
+
+    .actions {
+        display: flex;
+        gap: 8px;
+    }
+
+    .delete-btn {
+        background: #e74c3c;
+    }
+
+    .delete-btn:hover {
+        background: #c0392b;
+    }
+
+    .complete-btn {
+        background: #3498db;
+    }
+
+    .complete-btn:hover {
+        background: #2980b9;
+    }
+
+    @media (max-width: 500px) {
+        .container {
+            padding: 15px;
+        }
+
+        input {
+            font-size: 14px;
+        }
+
+        button {
+            font-size: 14px;
+        }
+    }
+</style>
 </head>
 
 <body>
-    <div>
-        <input type="text" placeholder="Enter a task" id="task" />
-        <button onclick="addTask()">Add Task</button>
+
+<div class="container">
+    <h2>My Tasks</h2>
+
+    <div class="input-group">
+        <input type="text" id="task" placeholder="What do you need to do?" />
+        <button onclick="addTask()">Add</button>
     </div>
+
     <ul id="tasksList"></ul>
-    <script>
-        onload = function () {
-            loadTasks()
-        }
-        function addTask() {
-            let taskField = document.getElementById("task")
-            if (taskField.value == "") {
-                alert("Enter a task")
-                return false
-            }
-            let existingTasks = getTasksFromStorage()
-            existingTasks.push(taskField.value)
-            console.log(existingTasks)
-            localStorage.setItem("tasks", JSON.stringify(existingTasks))
-            taskField.value = ""
-            loadTasks()
+</div>
 
-        }
-        function getTasksFromStorage() {
-            const tasks = localStorage.getItem("tasks")
-            return tasks ? JSON.parse(tasks) : []
-        }
-        function loadTasks() {
-            let tasksList = document.getElementById("tasksList")
-            tasksList.innerHTML = "" 
-            let existingTasks = getTasksFromStorage()
-            existingTasks.forEach(function (i, index) {
-                // console.log(i,index)
-                let li = document.createElement("li")
-                li.innerHTML = `${i} <button onclick="deleteTask(${index})">Delete</button>`
-                tasksList.appendChild(li)
-            })
-        }
-        function deleteTask(id) {
-            console.log(id)
-            let existingTasks = getTasksFromStorage()
-            existingTasks.splice(id, 1)
-            localStorage.setItem("tasks", JSON.stringify(existingTasks))
-            loadTasks()
-        }
-    </script>
+<script>
+onload = function () {
+    loadTasks()
+}
+
+function addTask() {
+    let taskField = document.getElementById("task")
+
+    if (taskField.value.trim() === "") {
+        alert("Enter a task")
+        return
+    }
+
+    let tasks = getTasksFromStorage()
+    tasks.push({ text: taskField.value, completed: false })
+
+    localStorage.setItem("tasks", JSON.stringify(tasks))
+    taskField.value = ""
+    loadTasks()
+}
+
+function getTasksFromStorage() {
+    const tasks = localStorage.getItem("tasks")
+    return tasks ? JSON.parse(tasks) : []
+}
+
+function loadTasks() {
+    let list = document.getElementById("tasksList")
+    list.innerHTML = ""
+
+    let tasks = getTasksFromStorage()
+
+    tasks.forEach((task, index) => {
+        let li = document.createElement("li")
+        if (task.completed) li.classList.add("completed")
+
+        li.innerHTML = `
+            <span>${task.text}</span>
+            <div class="actions">
+                <button class="complete-btn" onclick="toggleTask(${index})">✓</button>
+                <button class="delete-btn" onclick="deleteTask(${index})">✕</button>
+            </div>
+        `
+
+        list.appendChild(li)
+    })
+}
+
+function toggleTask(index) {
+    let tasks = getTasksFromStorage()
+    tasks[index].completed = !tasks[index].completed
+    localStorage.setItem("tasks", JSON.stringify(tasks))
+    loadTasks()
+}
+
+function deleteTask(index) {
+    let tasks = getTasksFromStorage()
+    tasks.splice(index, 1)
+    localStorage.setItem("tasks", JSON.stringify(tasks))
+    loadTasks()
+}
+</script>
+
 </body>
-
 </html>
